@@ -490,7 +490,7 @@ const ofertas=(()=>{
   else $('oList').innerHTML=ps.map(({p,c})=>{const e=D.emisores[p.em];
    const det=[p.tope&&'Tope: '+esc(p.tope),p.minimo&&'Compra mínima: '+esc(p.minimo),p.tarjeta&&esc(p.tarjeta)].filter(Boolean).join(' · ');
    let cerca='';
-   if(c)cerca=`<div class="cerca">${c.d>3?'El más cercano está':'A'} <b>${dist(c.d)}</b>${c.dir?' · '+esc(c.dir):''} · <a href="https://www.google.com/maps/dir/?api=1&destination=${c.a},${c.b}" target="_blank" rel="noopener">Cómo llegar</a></div>`;
+   if(c)cerca=`<div class="cerca">${c.d>3?'El más cercano está a':'A'} <b>${dist(c.d)}</b>${c.dir?' · '+esc(c.dir):''} · <a href="https://www.google.com/maps/dir/?api=1&destination=${c.a},${c.b}" target="_blank" rel="noopener">Cómo llegar</a></div>`;
    else if(p.rubro)cerca=`<div class="cerca"><a href="https://www.google.com/maps/search/${encodeURIComponent(p.rubro)}" target="_blank" rel="noopener">Buscar ${esc(p.rubro)} cerca en el mapa</a></div>`;
    else if(p.loc&&!pos)cerca=`<div class="cerca mute">Tocá “Usar mi ubicación” para ver el local más cercano.</div>`;
    else if(p.loc&&L)cerca=`<div class="cerca mute">Todavía no tengo sucursales de este comercio en ${esc(L.zona)}.</div>`;
