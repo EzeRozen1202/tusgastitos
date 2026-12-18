@@ -1,0 +1,28 @@
+name: Actualizar locales cercanos
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ofertas-cerca]
+    paths: [scripts/locales.mjs, .github/workflows/locales.yml]
+  schedule:
+    - cron: '0 9 1 * *' # el 1 de cada mes (solo corre en la rama principal)
+
+permissions:
+  contents: write
+
+jobs:
+  locales:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/locales.mjs
+      - name: Guardar si cambió
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add locales.json
+          git diff --cached --quiet || (git commit -m "Actualizar locales cercanos (OpenStreetMap)" && git push)

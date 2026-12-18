@@ -80,12 +80,19 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:min(92vw,420px)}
 dialog::backdrop{background:rgba(5,10,30,.75)}
 dialog h3{margin:0 0 8px}
+.ofs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.of{background:var(--card);border-radius:16px;padding:16px 18px;display:grid;gap:6px;align-content:start}
+.of .pct{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:800;font-size:34px;line-height:1;color:var(--yel)}
+.of .top{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.of .cerca{background:#0e1840;border-radius:10px;padding:8px 10px;font-size:14px}
+.of .cerca a{font-weight:700}
+.warn{background:#3a2a10;border:1px solid var(--yel);border-radius:12px;padding:10px 14px;margin:12px 0;font-size:14px}
 </style>
 </head>
 <body>
 <header><div class="in"><h1>Gastitos</h1><button type="button" id="btnInstall" hidden>Instalar app</button></div></header>
 <nav id="nav"><div class="scroll">
-<a href="#inicio">Inicio</a><a href="#cargar">Cargar gasto</a><a href="#tarjetas">Tarjetas</a><a href="#fijos">Fijos y cuotas</a><a href="#miti">Miti y miti</a><a href="#sobres">Sobres</a><a href="#ajustes">Ajustes</a>
+<a href="#inicio">Inicio</a><a href="#cargar">Cargar gasto</a><a href="#tarjetas">Tarjetas</a><a href="#fijos">Fijos y cuotas</a><a href="#miti">Miti y miti</a><a href="#ofertas">Ofertas cerca</a><a href="#sobres">Sobres</a><a href="#ajustes">Ajustes</a>
 </div></nav>
 
 <main>
@@ -195,6 +202,21 @@ dialog h3{margin:0 0 8px}
 </div>
 </section>
 
+<section data-v="ofertas">
+<h2>Ofertas cerca</h2>
+<p class="mute">Promos de bancos y billeteras para el día que elijas, con el local más cercano donde usarlas. Tu ubicación se usa solo en este celular: no se manda a ningún lado.</p>
+<div class="panel">
+ <div class="s mute">Tus bancos y billeteras</div>
+ <div class="chips" id="oEm" role="group" aria-label="Tus bancos y billeteras" style="margin-top:6px"></div>
+ <div class="s mute" style="margin-top:14px">Día</div>
+ <div class="chips" id="oDia" role="group" aria-label="Día" style="margin-top:6px"></div>
+ <div class="btns" style="margin-top:14px"><button type="button" id="oLoc">Usar mi ubicación</button><span id="oLocMsg" class="s mute" role="status"></span></div>
+</div>
+<div id="oWarn"></div>
+<div class="ofs" id="oList" style="margin-top:12px"></div>
+<p class="s mute" id="oPie"></p>
+</section>
+
 <section data-v="sobres">
 <h2>Sobres del sueldo</h2>
 <p class="mute">Si cuando cobrás separás la plata de cada pago (por ejemplo en reservas de Mercado Pago o una cuenta remunerada), acá ves cuántos días queda guardado cada sobre y cuánto rinde mientras tanto.</p>
@@ -273,7 +295,7 @@ const EMPTY=()=>({v:2,setup:false,demo:false,
  set:{sueldo:0,cobro:0,fijosDeb:0,tc:'',imp:51,colchon:0},
  cards:[],fijos:[],cuotas:[],
  miti:{regla:'50',nombre:'',yo:'',otro:'',items:[]},
- sobres:[],sTna:''});
+ sobres:[],sTna:'',of:{em:null}});
 
 function nuevaCard(n,cie,ven,resM){const t=today();const cierre=nextDay(cie,t);const vence=nextDay(ven,new Date(cierre.getFullYear(),cierre.getMonth(),cierre.getDate()+1));
  const c={id:'c'+uid(),n,plan:'mantener',cierre:iso(cierre),vence:iso(vence),res:null};
@@ -437,13 +459,70 @@ $('mItems').addEventListener('change',e=>{if(e.target.tagName==='SELECT'){$('mIt
 const cobroOpts='<option value="0">Último día del mes</option>'+Array.from({length:28},(_,i)=>`<option value="${i+1}">El ${i+1}</option>`).join('');
 $('wCobro').innerHTML=cobroOpts;$('aCobro').innerHTML=cobroOpts;
 
+// ofertas cerca
+const ofertas=(()=>{
+ const DIAS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+ let D=null,L=null,pos=null,dia=null,cargando=null;
+ const getJ=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()});
+ const km=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+ const dist=k=>k<0.95?Math.max(100,Math.round(k*10)*100)+' m':k.toLocaleString('es-AR',{maximumFractionDigits:1})+' km';
+ const fechaDia=dw=>{const t=today();const d=new Date(t);d.setDate(t.getDate()+((dw-t.getDay()+7)%7));return d};
+ function emisoresIniciales(){const nombres=S.cards.map(c=>c.n).join(' ');
+  return Object.entries(D.emisores).filter(([k,e])=>new RegExp(e.busca,'i').test(nombres)).map(([k])=>k)}
+ function cercano(p){if(!pos||!L||!p.loc)return null;let best=null;
+  for(const k of p.loc)for(const[a,b,dir]of(L.b[k]||[])){const d=km(pos.lat,pos.lon,a,b);if(!best||d<best.d)best={d,a,b,dir}}
+  return best}
+ function vale(p,f){if(p.hasta&&iso(f)>p.hasta)return false;if(p.desde&&iso(f)<p.desde)return false;
+  if(p.diaMes)return f.getDate()===p.diaMes;return(p.dias||[]).includes(f.getDay())}
+ function render(){if(!D)return;if(!S.of)S.of={em:null};if(!S.of.em){S.of.em=emisoresIniciales()}
+  if(dia==null)dia=today().getDay();
+  $('oEm').innerHTML=Object.entries(D.emisores).map(([k,e])=>`<button type="button" data-oem="${k}" aria-pressed="${S.of.em.includes(k)}">${esc(e.n)}</button>`).join('');
+  $('oDia').innerHTML=DIAS.map((n,i)=>`<button type="button" data-odia="${i}" aria-pressed="${i===dia}">${n.slice(0,3)}${i===today().getDay()?' (hoy)':''}</button>`).join('');
+  const f=fechaDia(dia);
+  const viejo=days(pd(D.act),today());
+  const sinP=S.of.em.filter(k=>!D.promos.some(p=>p.em===k)).map(k=>D.emisores[k].n);
+  $('oWarn').innerHTML=(sinP.length?`<div class="warn">Todavía no cargué promos de ${esc(sinP.join(' ni de '))}.</div>`:'')+(viejo>7?`<div class="warn">Estas promos se cargaron hace ${viejo} días (${dshort(D.act)}). Confirmalas en la app del banco antes de pagar.</div>`:'');
+  let ps=D.promos.filter(p=>S.of.em.includes(p.em)&&vale(p,f)).map(p=>({p,c:cercano(p)}));
+  ps.sort((x,y)=>(x.c?x.c.d:1e9)-(y.c?y.c.d:1e9)||y.p.pct-x.p.pct);
+  const cuando=dia===today().getDay()?'hoy':'el '+DIAS[dia].toLowerCase()+' '+dshort(iso(f));
+  if(!S.of.em.length)$('oList').innerHTML=emptyMsg('Elegí arriba tus bancos y billeteras para ver sus promos.');
+  else if(!ps.length)$('oList').innerHTML=emptyMsg(`No tengo promos cargadas para ${cuando} con lo que elegiste. Probá otro día.`);
+  else $('oList').innerHTML=ps.map(({p,c})=>{const e=D.emisores[p.em];
+   const det=[p.tope&&'Tope: '+esc(p.tope),p.minimo&&'Compra mínima: '+esc(p.minimo),p.tarjeta&&esc(p.tarjeta)].filter(Boolean).join(' · ');
+   let cerca='';
+   if(c)cerca=`<div class="cerca">${c.d>3?'El más cercano está':'A'} <b>${dist(c.d)}</b>${c.dir?' · '+esc(c.dir):''} · <a href="https://www.google.com/maps/dir/?api=1&destination=${c.a},${c.b}" target="_blank" rel="noopener">Cómo llegar</a></div>`;
+   else if(p.rubro)cerca=`<div class="cerca"><a href="https://www.google.com/maps/search/${encodeURIComponent(p.rubro)}" target="_blank" rel="noopener">Buscar ${esc(p.rubro)} cerca en el mapa</a></div>`;
+   else if(p.loc&&!pos)cerca=`<div class="cerca mute">Tocá “Usar mi ubicación” para ver el local más cercano.</div>`;
+   else if(p.loc&&L)cerca=`<div class="cerca mute">Todavía no tengo sucursales de este comercio en ${esc(L.zona)}.</div>`;
+   return`<article class="of"><div class="top"><span class="pct">${p.pct}%</span><span class="tag">${esc(e.n)}</span></div>
+   <h3 style="margin:0">${esc(p.com)}</h3>
+   <div class="s">${esc(p.medio||'')}</div>${det?`<div class="s mute">${det}</div>`:''}${cerca}
+   <div class="s mute">${p.hasta?'Hasta el '+dshort(p.hasta)+' · ':(p.diaMes?'El '+p.diaMes+' de cada mes · ':'')}<a href="${esc(p.fuente)}" target="_blank" rel="noopener">Ver fuente</a></div></article>`}).join('');
+  $('oPie').innerHTML=`Promos actualizadas el ${dshort(D.act)}. Pueden cambiar sin aviso: confirmalas siempre en la app del banco o billetera.`+(L?` Locales: ${esc(L.zona)}, ${esc(L.fuente)}, actualizado el ${dshort(L.act)}.`:'')+' No es publicidad: ninguna promo está pagada.'}
+ async function abrir(){if(D){render();return}
+  if(!cargando)cargando=getJ('ofertas.json').then(d=>{D=d;render()}).catch(()=>{$('oList').innerHTML=emptyMsg('No pude cargar las promos. Revisá la conexión y volvé a entrar.');cargando=null});
+  return cargando}
+ function ubicar(){if(!navigator.geolocation){$('oLocMsg').textContent='Este navegador no permite usar la ubicación.';return}
+  $('oLocMsg').textContent='Buscando dónde estás…';
+  navigator.geolocation.getCurrentPosition(async g=>{pos={lat:g.coords.latitude,lon:g.coords.longitude};
+   try{if(!L)L=await getJ('locales.json')}catch(x){$('oLocMsg').textContent='No pude cargar los locales cercanos.';return}
+   const fuera=Object.values(L.b).flat().every(([a,b])=>km(pos.lat,pos.lon,a,b)>15);
+   $('oLocMsg').textContent=fuera?`Por ahora solo tengo locales de ${L.zona}.`:'Listo, ordené las promos por cercanía.';render()},
+   e=>{$('oLocMsg').textContent=e.code===1?'No diste permiso para usar la ubicación. Podés activarlo en los ajustes del navegador.':'No pude obtener tu ubicación.'},
+   {enableHighAccuracy:false,timeout:15000,maximumAge:300000})}
+ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.oem){const k=b.dataset.oem;S.of.em=S.of.em.includes(k)?S.of.em.filter(x=>x!==k):[...S.of.em,k];save();render()}
+  else if(b.dataset.odia){dia=+b.dataset.odia;render()}
+  else if(b.id==='oLoc')ubicar()});
+ return{abrir,render}})();
+
 // vistas
-const VIEWS=['inicio','cargar','tarjetas','fijos','miti','sobres','ajustes'];
+const VIEWS=['inicio','cargar','tarjetas','fijos','miti','ofertas','sobres','ajustes'];
 function route(){let v=location.hash.slice(1);if(!S.setup)v='bienvenida';else if(!VIEWS.includes(v))v='inicio';
  $('nav').hidden=!S.setup;
  document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));scrollTo(0,0)}
-addEventListener('hashchange',route);
+addEventListener('hashchange',()=>{route();if(location.hash==='#ofertas')ofertas.abrir()});
 
 // instalar
 let pi=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();pi=e;$('btnInstall').hidden=false});
@@ -454,7 +533,7 @@ if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('ins
 // arranque
 try{const L=JSON.parse(localStorage.getItem(LS)||'null');if(L?.S?.v)S=Object.assign(EMPTY(),L.S),G=L.G||[]}catch(e){}
 $('fFecha').value=iso(today());
-if(roll())save();render();route();
+if(roll())save();render();route();if(location.hash==='#ofertas')ofertas.abrir();
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 addEventListener('visibilitychange',()=>{if(!document.hidden){$('fFecha').value=$('fFecha').value||iso(today());if(roll())save();render()}});

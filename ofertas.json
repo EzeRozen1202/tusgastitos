@@ -1,0 +1,30 @@
+{
+ "act": "2026-12-18",
+ "nota": "Promos cargadas a mano desde las fuentes de cada una. Días: 0 domingo, 1 lunes … 6 sábado. Locales: claves de locales.json.",
+ "emisores": {
+  "galicia": {"n": "Galicia", "busca": "galicia"},
+  "bna": {"n": "Banco Nación", "busca": "naci[oó]n|bna"},
+  "cuentadni": {"n": "Cuenta DNI", "busca": "cuenta ?dni|provincia"},
+  "mp": {"n": "Mercado Pago", "busca": "mercado ?pago"},
+  "modo": {"n": "MODO", "busca": "modo"}
+ },
+ "promos": [
+  {"id": "dni-dia", "em": "cuentadni", "com": "Día", "loc": ["dia"], "pct": 20, "dias": [1], "medio": "QR de Cuenta DNI", "hasta": "2026-12-31", "fuente": "https://www.iprofesional.com/impuestos/471233-como-ahorrar-hasta-un-40-por-ciento-por-semana-con-cuenta-dni-en-diciembre"},
+  {"id": "dni-cercania", "em": "cuentadni", "com": "Comercios de barrio adheridos", "rubro": "almacén", "pct": 20, "dias": [1, 2, 3, 4, 5], "tope": "$6.000 por semana", "medio": "QR de Cuenta DNI. No vale con tarjetas ni QR de otras billeteras. No incluye gastronomía ni veterinarias.", "hasta": "2026-12-31", "fuente": "https://www.bancoprovincia.com.ar/cuentadni/buscadores/comerciosdebarrio"},
+  {"id": "dni-librerias", "em": "cuentadni", "com": "Librerías", "rubro": "librería", "pct": 10, "dias": [1, 2], "medio": "QR de Cuenta DNI", "hasta": "2026-12-31", "fuente": "https://www.iprofesional.com/impuestos/471233-como-ahorrar-hasta-un-40-por-ciento-por-semana-con-cuenta-dni-en-diciembre"},
+  {"id": "dni-nini", "em": "cuentadni", "com": "Nini", "pct": 15, "dias": [2], "medio": "QR de Cuenta DNI", "hasta": "2026-12-31", "fuente": "https://www.iprofesional.com/impuestos/471233-como-ahorrar-hasta-un-40-por-ciento-por-semana-con-cuenta-dni-en-diciembre"},
+  {"id": "dni-carrefour", "em": "cuentadni", "com": "Carrefour", "loc": ["carrefour"], "pct": 10, "dias": [3], "medio": "QR de Cuenta DNI", "hasta": "2026-12-31", "fuente": "https://www.iprofesional.com/impuestos/471233-como-ahorrar-hasta-un-40-por-ciento-por-semana-con-cuenta-dni-en-diciembre"},
+  {"id": "dni-josimar", "em": "cuentadni", "com": "Josimar y La Anónima", "loc": ["josimar", "laanonima"], "pct": 10, "dias": [3], "medio": "QR de Cuenta DNI", "hasta": "2026-12-31", "fuente": "https://www.iprofesional.com/impuestos/471233-como-ahorrar-hasta-un-40-por-ciento-por-semana-con-cuenta-dni-en-diciembre"},
+  {"id": "dni-farmacias", "em": "cuentadni", "com": "Farmacias y perfumerías", "rubro": "farmacia", "pct": 10, "dias": [3, 4], "medio": "QR de Cuenta DNI", "hasta": "2026-12-31", "fuente": "https://www.iprofesional.com/impuestos/471233-como-ahorrar-hasta-un-40-por-ciento-por-semana-con-cuenta-dni-en-diciembre"},
+  {"id": "dni-coto", "em": "cuentadni", "com": "Coto", "loc": ["coto"], "pct": 30, "dias": [4], "medio": "Cuenta DNI pagando con NFC (acercando el celular)", "hasta": "2026-12-31", "fuente": "https://www.iprofesional.com/impuestos/471233-como-ahorrar-hasta-un-40-por-ciento-por-semana-con-cuenta-dni-en-diciembre"},
+  {"id": "dni-changomas", "em": "cuentadni", "com": "ChangoMás", "loc": ["changomas"], "pct": 20, "dias": [4], "medio": "QR de Cuenta DNI", "hasta": "2026-12-31", "fuente": "https://www.iprofesional.com/impuestos/471233-como-ahorrar-hasta-un-40-por-ciento-por-semana-con-cuenta-dni-en-diciembre"},
+  {"id": "dni-mostaza", "em": "cuentadni", "com": "Mostaza", "loc": ["mostaza"], "pct": 30, "dias": [4, 5], "medio": "QR de Cuenta DNI", "hasta": "2026-12-31", "fuente": "https://www.iprofesional.com/impuestos/471233-como-ahorrar-hasta-un-40-por-ciento-por-semana-con-cuenta-dni-en-diciembre"},
+  {"id": "dni-veterinarias", "em": "cuentadni", "com": "Veterinarias y pet shops", "rubro": "veterinaria", "pct": 30, "dias": [6], "medio": "QR de Cuenta DNI", "hasta": "2026-12-31", "fuente": "https://www.iprofesional.com/impuestos/471233-como-ahorrar-hasta-un-40-por-ciento-por-semana-con-cuenta-dni-en-diciembre"},
+  {"id": "dni-ypf", "em": "cuentadni", "com": "YPF Full", "loc": ["ypf"], "pct": 25, "dias": [6, 0], "medio": "QR de Cuenta DNI", "hasta": "2026-12-31", "fuente": "https://www.iprofesional.com/impuestos/471233-como-ahorrar-hasta-un-40-por-ciento-por-semana-con-cuenta-dni-en-diciembre"},
+  {"id": "dni-gastro", "em": "cuentadni", "com": "Gastronomía adherida", "rubro": "restaurante", "pct": 25, "dias": [6, 0], "medio": "QR de Cuenta DNI", "hasta": "2026-12-31", "fuente": "https://www.iprofesional.com/impuestos/471233-como-ahorrar-hasta-un-40-por-ciento-por-semana-con-cuenta-dni-en-diciembre"},
+  {"id": "dni-ferias", "em": "cuentadni", "com": "Ferias y Mercados Bonaerenses", "rubro": "feria", "pct": 40, "dias": [0, 1, 2, 3, 4, 5, 6], "medio": "QR de Cuenta DNI", "hasta": "2026-12-31", "fuente": "https://www.iprofesional.com/impuestos/471233-como-ahorrar-hasta-un-40-por-ciento-por-semana-con-cuenta-dni-en-diciembre"},
+  {"id": "bna-dia", "em": "bna", "com": "Día", "loc": ["dia"], "pct": 20, "dias": [5, 6], "tope": "$20.000 por mes", "minimo": "$35.000", "medio": "QR de MODO desde BNA+ con tarjeta del Nación", "hasta": "2026-12-31", "fuente": "https://calcularsueldo.com.ar/finanzas/16779/descuentos-supermercados-banco-nacion-diciembre-2026.html"},
+  {"id": "bna-josimar", "em": "bna", "com": "Josimar", "loc": ["josimar"], "pct": 20, "dias": [5], "tope": "$6.000 por semana", "medio": "QR de MODO desde BNA+ con tarjeta del Nación", "hasta": "2026-12-31", "fuente": "https://calcularsueldo.com.ar/finanzas/16779/descuentos-supermercados-banco-nacion-diciembre-2026.html"},
+  {"id": "gal-nafta", "em": "galicia", "com": "YPF, Shell, Axion y Puma", "loc": ["ypf", "shell", "axion", "puma"], "pct": 10, "diaMes": 10, "tope": "$10.000 por mes (20% y $15.000 si cobrás el sueldo en Galicia)", "tarjeta": "Solo Mastercard Galicia", "medio": "QR de MODO desde la App Galicia o NFC. Pasar la tarjeta física no activa el descuento.", "fuente": "https://calcularsueldo.com.ar/finanzas/16784/combustible-banco-galicia-diciembre-2026.html"}
+ ]
+}
