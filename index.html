@@ -77,6 +77,9 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 .empty{color:var(--mute);background:var(--card);border-radius:12px;padding:14px;margin:0}
 .wel{max-width:640px;margin:24px auto}
 .wel .big{font-size:clamp(34px,8vw,52px);margin-bottom:12px}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:min(92vw,420px)}
+dialog::backdrop{background:rgba(5,10,30,.75)}
+dialog h3{margin:0 0 8px}
 </style>
 </head>
 <body>
@@ -235,6 +238,12 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 </div>
 <p class="s mute">Gastitos es una herramienta para ordenarte, no un asesor financiero. Versión web 1.0.</p>
 </section>
+<dialog id="dCard" aria-labelledby="dCardT">
+ <h3 id="dCardT">Tarjeta agregada</h3>
+ <p id="dCardTxt" style="margin:0 0 8px"></p>
+ <p class="mute" style="margin:0 0 16px">¿Tenés otra tarjeta? Si no, ya podés seguir: moverte por los menús de arriba (Inicio, Cargar gasto, Fijos y cuotas…).</p>
+ <div class="btns"><button type="button" id="dCardFin">No tengo más, ir al inicio</button><button class="g" type="button" id="dCardOtra">Agregar otra</button></div>
+</dialog>
 </main>
 
 <script>
@@ -407,7 +416,10 @@ $('f').addEventListener('submit',e=>{e.preventDefault();const monto=num($('fMont
  save();$('fMsg').textContent=`Guardado: ${fmt(monto)}${g.cuotas>1?' en '+g.cuotas+' cuotas':''}.`;$('fMonto').value='';$('fDesc').value='';$('fCuotas').value=1;render()});
 $('cf').addEventListener('submit',e=>{e.preventDefault();const cie=+$('cCie').value,ven=+$('cVen').value;if(!(cie>=1&&cie<=31&&ven>=1&&ven<=31)){$('cMsg').textContent='Revisá los días.';return}
  const c=nuevaCard($('cNom').value.trim(),cie,ven,num($('cRes').value));c.c=COLS[S.cards.length%COLS.length];S.cards.push(c);save();
- $('cMsg').textContent=`Listo: ${c.n} cierra el ${dshort(c.cierre)} y vence el ${dshort(c.vence)}.`+(num($('cRes').value)&&!c.res?' El resumen que pusiste ya venció, así que no lo sumé.':'');$('cf').reset();render()});
+ const txt=`${c.n} cierra el ${dshort(c.cierre)} y vence el ${dshort(c.vence)}.`+(num($('cRes').value)&&!c.res?' El resumen que pusiste ya venció, así que no lo sumé.':'');
+ $('cMsg').textContent='Listo: '+txt;$('cf').reset();render();$('dCardTxt').textContent=txt;$('dCard').showModal()});
+$('dCardFin').addEventListener('click',()=>{$('dCard').close();location.hash='#inicio'});
+$('dCardOtra').addEventListener('click',()=>{$('dCard').close();$('cNom').focus()});
 $('ff').addEventListener('submit',e=>{e.preventDefault();if(!card($('ffC').value)){$('ffMsg').textContent='Primero cargá una tarjeta.';return}
  const m=num($('ffM').value),f={d:$('ffD').value.trim(),card:$('ffC').value};if($('ffMon').value==='usd')f.usd=m;else f.m=m;S.fijos.push(f);save();$('ffD').value='';$('ffM').value='';$('ffMsg').textContent='Agregado.';render()});
 $('qf').addEventListener('submit',e=>{e.preventDefault();if(!card($('qC').value)){$('qMsg').textContent='Primero cargá una tarjeta.';return}
