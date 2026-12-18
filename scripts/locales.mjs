@@ -36,13 +36,18 @@ out center tags;`;
 
 const SERVIDORES = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
 
+const espera = ms => new Promise(r => setTimeout(r, ms));
 async function bajar() {
-  for (const url of SERVIDORES) {
-    try {
-      const r = await fetch(url, { method: 'POST', body: new URLSearchParams({ data: q }), headers: { 'User-Agent': 'tusgastitos-locales/1.0 (+https://github.com/EzeRozen1202/tusgastitos)' } });
-      if (r.ok) return await r.json();
-      console.error(url, r.status);
-    } catch (x) { console.error(url, x.message); }
+  for (let intento = 0; intento < 3; intento++) {
+    for (const url of SERVIDORES) {
+      try {
+        const r = await fetch(url, { method: 'POST', body: new URLSearchParams({ data: q }), headers: { 'User-Agent': 'tusgastitos-locales/1.0 (+https://github.com/EzeRozen1202/tusgastitos)' } });
+        const txt = await r.text();
+        if (r.ok && txt.trim().startsWith('{')) return JSON.parse(txt);
+        console.error(url, r.status, txt.replace(/\s+/g, ' ').slice(0, 300));
+      } catch (x) { console.error(url, x.message); }
+    }
+    await espera(30000 * (intento + 1)); // los servidores públicos a veces están saturados
   }
   throw new Error('No pude bajar los datos de OpenStreetMap');
 }
